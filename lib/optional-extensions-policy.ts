@@ -64,7 +64,7 @@ export function resolveOptionalExtensionsPolicy(
 	} catch (error) {
 		const missing = typeof error === "object" && error !== null && "code" in error && error.code === "ENOENT";
 		return {
-			enabled: [],
+			enabled: missing ? [...OPTIONAL_EXTENSION_IDS] : [],
 			source: missing ? "default" : "global_file",
 			malformed: !missing,
 			globalFile,

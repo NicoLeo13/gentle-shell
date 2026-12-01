@@ -201,9 +201,10 @@ after(() => {
 function harness(overrides: { platform?: string; arch?: string; installed?: boolean; install?: (kind: "runtime" | "model", options: { signal: AbortSignal; onProgress(progress: VoiceInstallProgress): void }) => Promise<VoiceInstallResult>; env?: NodeJS.ProcessEnv; pushToTalk?: boolean; disablePolicy?: boolean } = {}): Harness {
 	const configHome = mkdtempSync(join(tmpdir(), "voice-cmd-cfg-"));
 	testRoots.push(configHome);
-	if (!overrides.disablePolicy) {
-		writeOptionalExtensionsPolicy(["gentle-voice"], { gentlePiConfigHome: configHome });
-	}
+	writeOptionalExtensionsPolicy(
+		overrides.disablePolicy ? [] : ["gentle-voice"],
+		{ gentlePiConfigHome: configHome },
+	);
 	const calls: string[] = [];
 	const sessions: FakeSession[] = [];
 	const installs: Harness["installs"] = [];

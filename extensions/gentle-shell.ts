@@ -3904,7 +3904,7 @@ function mergeSetEdits<T extends string>(
 						"disable-all",
 						dirty ? "Save and reload" : "Close",
 					];
-					const choice = await ctx.ui.select("Optional gentle-pi extensions (all disabled by default)", items);
+					const choice = await ctx.ui.select("Optional gentle-pi extensions (all enabled by default; disable to save tokens)", items);
 					if (choice === undefined || choice === "Close") return;
 					if (choice === "Save and reload") {
 						const latest = resolveOptionalExtensionsPolicy({ gentlePiConfigHome: configHome }).enabled;

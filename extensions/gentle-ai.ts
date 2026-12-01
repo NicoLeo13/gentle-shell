@@ -1569,14 +1569,27 @@ const RDD_ONLY_SENTENCES: readonly string[] = [
 	" When RDD is on and native assess returns a tier, that tier wins.",
 	" (assess `escalate` when RDD is on or unknown)",
 	" RDD on: `escalate` makes review due.",
-	"\n## Gentle AI RDD ownership\n\nWhile RDD is not off, this package injects the mirrored provider-bundle review execution contract; Gentle AI writes nothing into this prompt. Absent that mirrored contract, this package invents no lifecycle instructions.\n",
 	"- An eligible interactive Pi host may resolve `gentle-ai.review-integration.consent/v3` before the envelope reaches the model. Permission: host-owned. If `gentle_review` returns the envelope unresolved, it is still the original provider-owned two-choice contract. Use `ask_user_choice` exactly or relay losslessly and stop. Never add the host action to a decoded or relayed provider envelope.\n",
 	" The native review candidate is a work-unit commit or a PR slice, never a TODO checkbox and never the accumulated feature branch; native review runs only under the user-owned RDD switch.",
 ];
 
-function projectForRddState(text: string, rddStatusLine: string): string {
+// Fork token diet (opt-in via /gentle:odd-slim): also drop the ownership boundary
+// and the stop-RDD rule while RDD is off. Default keeps upstream's always-on
+// wording so the published prompt contract and golden fixtures stay intact.
+const ODD_SLIM_RDD_SENTENCES: readonly string[] = [
+	"\n## Gentle AI RDD ownership\n\nWhile RDD is not off, this package injects the mirrored provider-bundle review execution contract; Gentle AI writes nothing into this prompt. Absent that mirrored contract, this package invents no lifecycle instructions.\n",
+];
+
+function projectForRddState(
+	text: string,
+	rddStatusLine: string,
+	oddSlim: { enabled: boolean } = { enabled: false },
+): string {
 	if (!isRddStatusLineOff(rddStatusLine)) return text;
-	return RDD_ONLY_SENTENCES.reduce((projected, sentence) => projected.replace(sentence, ""), text);
+	const trimmed = RDD_ONLY_SENTENCES.reduce((projected, sentence) => projected.replace(sentence, ""), text);
+	return oddSlim.enabled
+		? ODD_SLIM_RDD_SENTENCES.reduce((projected, sentence) => projected.replace(sentence, ""), trimmed)
+		: trimmed;
 }
 
 function projectOddStepsForMode(steps: string, mode: OrchestratorMode): string {
@@ -1657,7 +1670,7 @@ function renderOrchestratorPrompt(
 ): string {
 	const backgroundPolicyBlock = `${renderBackgroundSubagentsStatusLine(background)}\n${rddStatusLine}`;
 	return projectOrchestratorForOddSlim(
-		projectForRddState(applyDelegationMode(assetsDir, readFileSync(join(assetsDir, "orchestrator.md"), "utf8"), delegationMode), rddStatusLine),
+		projectForRddState(applyDelegationMode(assetsDir, readFileSync(join(assetsDir, "orchestrator.md"), "utf8"), delegationMode), rddStatusLine, oddSlim),
 		oddSlim,
 	)
 		.replaceAll("{{GENTLE_PI_ASSETS_ROOT}}", assetsDir)
@@ -1977,12 +1990,12 @@ Background work: Launch the bounded action and keep its identity. A wait is laun
 
 Default workflow: Organic Driven Development (MANDATORY)
 Organic Driven Development (ODD) is the predefined workflow of this orchestrator. Every request enters it unasked. Apply it, don't just describe it. Run these steps in this order on every request:
-${projectForRddState(projectOddStepsForMode(oddProtocolSteps(), delegationMode), rddStatusLine)}
+${projectForRddState(projectOddStepsForMode(oddProtocolSteps(), delegationMode), rddStatusLine, oddSlim)}
 
 Harness principles:
 - el Gentleman is not prompt engineering. It is runtime discipline around powerful agents.
 - Clarify scope, constraints, acceptance criteria, and non-goals when needed for the human to understand the action or to resolve consequential uncertainty. Reuse what is already established; after informed approval, proceed without repeating the clarification unless new consequential uncertainty appears.
-${testFirstPrinciple}${isRddStatusLineOff(rddStatusLine) ? "" : "\n- When the user asks to stop receipt-driven development, run `gentle-ai review mode disable` without arguing, working around it, or proposing alternatives first; never enable it unless the user explicitly asks."}
+${testFirstPrinciple}${oddSlim.enabled && isRddStatusLineOff(rddStatusLine) ? "" : "\n- When the user asks to stop receipt-driven development, run `gentle-ai review mode disable` without arguing, working around it, or proposing alternatives first; never enable it unless the user explicitly asks."}
 - Protect the human reviewer: avoid oversized changes, surface review workload risk, and ask before turning one task into a large multi-area change.
 
 ${getOrchestratorPrompt(cwd, activeTools, rddStatusLine, hostMode, delegationMode, oddSlim)}${headlessDeliveryNote(hostMode)}`;

@@ -11,16 +11,16 @@ import {
 	writeOptionalExtensionsPolicy,
 } from "../lib/optional-extensions-policy.ts";
 
-test("optional extensions default to all disabled when config file is absent", (t) => {
+test("optional extensions default to all enabled when config file is absent", (t) => {
 	const home = mkdtempSync(join(tmpdir(), "opt-ext-default-"));
 	t.after(() => rmSync(home, { recursive: true, force: true }));
 
 	const resolved = resolveOptionalExtensionsPolicy({ gentlePiConfigHome: home });
-	assert.deepEqual(resolved.enabled, []);
+	assert.deepEqual(resolved.enabled, [...OPTIONAL_EXTENSION_IDS]);
 	assert.equal(resolved.source, "default");
 	assert.equal(resolved.malformed, false);
 	for (const id of OPTIONAL_EXTENSION_IDS) {
-		assert.equal(isOptionalExtensionEnabled(id, { gentlePiConfigHome: home }), false);
+		assert.equal(isOptionalExtensionEnabled(id, { gentlePiConfigHome: home }), true);
 	}
 });
 
