@@ -1093,6 +1093,10 @@ export const NATIVE_CLI_CONTRACTS = Object.freeze({
 	// at protocol 2.6 with compact-v2 only. Its additive optional features do
 	// not change the negotiated columns Shell consumes.
 	"5.1.0": Object.freeze({ start: true, finalize: true, validate: true, bindSdd: true, status: true, inventory: true, reclaim: true, recover: true, abandon: true, mode: true, riskEvidence: false, hint: false, delivery: true }),
+	// The published darwin/arm64 v5.2.0 binary returns the v5.1.0 capabilities
+	// document (capabilities/v2.6, protocol 2.6, compact-v2 only) except for its
+	// package and build identity, so Shell keeps the same negotiated columns.
+	"5.2.0": Object.freeze({ start: true, finalize: true, validate: true, bindSdd: true, status: true, inventory: true, reclaim: true, recover: true, abandon: true, mode: true, riskEvidence: false, hint: false, delivery: true }),
 });
 
 
@@ -1206,6 +1210,14 @@ function windowsExecFile(request                 , killProcessTree              
 		// which would keep execFile from calling back, so cut the pipes too.
 		const killTree = () => {
 			if (child.pid === undefined) { child.kill(); return; }
+			// Once exit is observed, the OS may reuse the PID. Cut the pipes
+			// so execFile can call back without targeting another process.
+			if (child.exitCode !== null || child.signalCode !== null) {
+				pipesCut = true;
+				child.stdout?.destroy();
+				child.stderr?.destroy();
+				return;
+			}
 			killProcessTree(child.pid);
 			fallback = setTimeout(() => {
 				if (child.exitCode === null && child.signalCode === null) child.kill();
