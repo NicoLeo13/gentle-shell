@@ -37,3 +37,6 @@ tmp/
 
 # Scratch directories written by the herdr activity tests
 odd/work/
+
+# Syncthing-synced copy; canonical lives in ~/skills
+skills/system/
